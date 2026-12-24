@@ -89,6 +89,7 @@ body:not(.playing) .progress { display: none; }
 .field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.06); }
 .seg button { flex: 1; min-width: 52px; padding: 7px 8px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-size: 13px; color: var(--muted); }
+.seg button:disabled { opacity: .35; cursor: not-allowed; }
 .seg button.on { background: rgba(255,255,255,.92); color: #000; font-weight: 600; }
 .hint { color: var(--muted); font-size: 12px; margin: 14px 0 0; }
 .hint a { color: var(--accent); }
