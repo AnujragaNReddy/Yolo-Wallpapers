@@ -1,0 +1,13 @@
+{
+  "name": "yolo-wallpapers",
+  "version": "1.0.0",
+  "description": "Full-screen 4K / 5K / 8K wallpaper slideshow for PC and phone, from Wallhaven (safe-for-work).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

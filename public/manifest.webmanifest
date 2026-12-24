@@ -1,0 +1,11 @@
+{
+  "name": "Yolo-Wallpapers",
+  "short_name": "Wallpapers",
+  "description": "4K, 5K and 8K wallpapers in a full-screen slideshow.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "any",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

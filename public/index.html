@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wallpapers" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>Yolo-Wallpapers</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <main id="stage" aria-live="polite">
+    <div class="layer" id="layerA"><div class="backdrop"></div><img alt="" draggable="false" /></div>
+    <div class="layer" id="layerB"><div class="backdrop"></div><img alt="" draggable="false" /></div>
+  </main>
+
+  <div id="loader" class="loader" hidden><span class="spin"></span><span id="loaderText">Loading…</span></div>
+  <div id="progress" class="progress"><div></div></div>
+
+  <header id="top" class="bar top">
+    <div class="brand"><span class="dot"></span>Yolo-Wallpapers</div>
+    <form id="searchForm" class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search: mountains, cars, space…" autocomplete="off" enterkeyhint="search" />
+    </form>
+    <div class="top-actions">
+      <button class="icon" id="gridBtn" title="Browse (G)" aria-label="Browse"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+      <button class="icon" id="settingsBtn" title="Settings (S)" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <nav id="chips" class="chips" aria-label="Collections"></nav>
+
+  <footer id="bottom" class="bar bottom">
+    <div class="info" id="info">
+      <div class="res"><span id="resBadge" class="badge">4K</span><span id="resText"></span></div>
+      <div class="meta" id="metaText"></div>
+    </div>
+    <div class="controls">
+      <button class="icon" id="prevBtn" title="Previous (←)" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="icon big" id="playBtn" title="Play / pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24" class="play"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg><svg viewBox="0 0 24 24" class="pause"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button class="icon" id="nextBtn" title="Next (→)" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="right-actions">
+      <button class="icon" id="fitBtn" title="Fill / fit screen (Z)" aria-label="Fill or fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <a class="icon" id="downloadBtn" title="Download original (D)" aria-label="Download"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></a>
+      <button class="icon" id="fsBtn" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+    </div>
+  </footer>
+
+  <aside id="settings" class="panel" hidden aria-label="Settings">
+    <div class="panel-head"><h2>Settings</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label class="field"><span>Quality</span><div class="seg" data-key="quality"><button value="hd">HD</button><button value="4k">4K</button><button value="5k">5K</button><button value="8k">8K</button></div></label>
+    <label class="field"><span>Device</span><div class="seg" data-key="device"><button value="auto">Auto</button><button value="pc">PC</button><button value="phone">Phone</button></div></label>
+    <label class="field"><span>Order</span><div class="seg" data-key="sort"><button value="favorites">Popular</button><button value="toplist">Top</button><button value="date_added">New</button><button value="random">Random</button></div></label>
+    <label class="field"><span>Kinds</span><div class="seg multi" data-key="cats"><button value="general">General</button><button value="anime">Anime</button><button value="people">People</button></div></label>
+    <label class="field"><span>Change every</span><div class="seg" data-key="interval"><button value="5">5s</button><button value="10">10s</button><button value="20">20s</button><button value="60">1m</button><button value="300">5m</button></div></label>
+    <label class="field"><span>Effect</span><div class="seg" data-key="effect"><button value="fade">Fade</button><button value="zoom">Slow zoom</button></div></label>
+    <p class="hint">Wallpapers come from <a href="https://wallhaven.cc" target="_blank" rel="noopener">Wallhaven</a>, safe-for-work only. They belong to their creators: fine as your own wallpaper; ask the creator before other uses.</p>
+    <p class="hint keys">Keys: ← → next · Space play · F full screen · G browse · Z fill/fit · D download · I hide info</p>
+  </aside>
+
+  <section id="grid" class="grid-view" hidden aria-label="Browse">
+    <div class="panel-head"><h2 id="gridTitle">Browse</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="gridItems" class="grid-items"></div>
+    <button id="moreBtn" class="more">Load more</button>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
