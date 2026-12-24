@@ -218,8 +218,10 @@ function renderInfo(it) {
   const src = it.source && /^https?:\/\//.test(it.source) ? ` · <a href="${encodeURI(it.source)}" target="_blank" rel="noopener">source</a>` : '';
   $('#metaText').innerHTML = `${sw} ${mb(it.size)} · ${it.category} · <a href="${encodeURI(it.page)}" target="_blank" rel="noopener">Wallhaven</a>${src} · ${(state.index + 1).toLocaleString()} of ${state.total.toLocaleString()}`;
   const dl = $('#downloadBtn');
-  dl.href = `/api/download?url=${encodeURIComponent(it.full)}`;
-  dl.setAttribute('download', '');
+  // The original opens in a new tab: save it from there (long-press on phones).
+  dl.href = it.full;
+  dl.target = '_blank';
+  dl.rel = 'noopener';
 }
 
 // ------------------------------------------------------------------ grid
