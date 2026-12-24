@@ -9,9 +9,13 @@ const COLLECTIONS = [
   ['Landscape', 'landscape'], ['Night', 'night'], ['Forest', 'forest'], ['Architecture', 'architecture'], ['Digital art', 'digital art'],
 ];
 
-const DEFAULTS = { quality: '4k', device: 'auto', sort: 'favorites', cats: 'general', interval: '10', effect: 'zoom', fit: false, q: '' };
+const DEFAULTS = { source: 'wallhaven', quality: '4k', device: 'auto', sort: 'favorites', cats: 'general', interval: '10', effect: 'zoom', fit: false, q: '' };
 const settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('yw.settings') || '{}') };
 const save = () => localStorage.setItem('yw.settings', JSON.stringify(settings));
+const SOURCE_NAMES = { wallhaven: 'Wallhaven', unsplash: 'Unsplash', pexels: 'Pexels' };
+let available = ['wallhaven'];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const safeUrl = (u) => (/^https:\/\//.test(String(u || '')) ? esc(u) : '#');
 
 const state = { items: [], total: 0, index: -1, page: 0, lastPage: 1, seed: null, loading: false, playing: true, gen: 0, front: 'A', timer: null, progressStart: 0 };
 
@@ -38,20 +42,25 @@ async function fetchPage() {
   state.loading = true;
   const gen = state.gen;
   try {
-    const p = new URLSearchParams({ q: settings.q, quality: settings.quality, device: device(), sort: settings.sort, cats: settings.cats, page: state.page + 1 });
-    if (state.seed) p.set('seed', state.seed);
-    const res = await fetch(`/api/search?${p}`);
-    const data = await res.json();
-    if (gen !== state.gen) return false; // a newer search started meanwhile
-    if (!res.ok) throw new Error(data.error || 'Search failed');
-    const seen = new Set(state.items.map((i) => i.id));
-    state.items.push(...data.items.filter((i) => !seen.has(i.id)));
-    state.page = data.page || state.page + 1;
-    state.lastPage = data.lastPage || state.page;
-    state.seed = data.seed || state.seed;
-    state.total = data.total || state.items.length;
-    renderGrid();
-    return data.items.length > 0;
+    // Photo sites can return a page with nothing big enough: then look further.
+    for (let tries = 0; tries < 4; tries++) {
+      const p = new URLSearchParams({ source: settings.source, q: settings.q, quality: settings.quality, device: device(), sort: settings.sort, cats: settings.cats, page: state.page + 1 });
+      if (state.seed) p.set('seed', state.seed);
+      const res = await fetch(`/api/search?${p}`);
+      const data = await res.json();
+      if (gen !== state.gen) return false; // a newer search started meanwhile
+      if (!res.ok) throw new Error(data.error || 'Search failed');
+      const seen = new Set(state.items.map((i) => `${i.from}:${i.id}`));
+      const fresh = data.items.filter((i) => !seen.has(`${i.from}:${i.id}`));
+      state.items.push(...fresh);
+      state.page = data.page || state.page + 1;
+      state.lastPage = data.lastPage || state.page;
+      state.seed = data.seed || state.seed;
+      state.total = settings.source === 'wallhaven' ? data.total || state.items.length : Math.max(state.items.length, 0);
+      renderGrid();
+      if (fresh.length || state.page >= state.lastPage) return fresh.length > 0;
+    }
+    return false;
   } catch (e) {
     toast(e.message);
     return false;
@@ -214,15 +223,27 @@ function renderInfo(it) {
   badge.textContent = k;
   badge.className = `badge${k === '8K' ? ' k8' : k === '5K' ? ' k5' : ''}`;
   $('#resText').textContent = `${it.width} × ${it.height}`;
-  const sw = it.colors.slice(0, 4).map((c) => `<span class="sw" style="background:${c}"></span>`).join('');
-  const src = it.source && /^https?:\/\//.test(it.source) ? ` · <a href="${encodeURI(it.source)}" target="_blank" rel="noopener">source</a>` : '';
-  $('#metaText').innerHTML = `${sw} ${mb(it.size)} · ${it.category} · <a href="${encodeURI(it.page)}" target="_blank" rel="noopener">Wallhaven</a>${src} · ${(state.index + 1).toLocaleString()} of ${state.total.toLocaleString()}`;
+  const sw = it.colors.slice(0, 4).filter((c) => /^#[0-9a-f]{3,8}$/i.test(c)).map((c) => `<span class="sw" style="background:${c}"></span>`).join('');
+  const a = (url, text) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  const parts = [sw];
+  if (it.credit) parts.push(`Photo by ${a(it.credit.url, it.credit.name)} on ${a(it.credit.siteUrl, it.credit.site)}`);
+  else {
+    parts.push(`${mb(it.size)} · ${esc(it.category)} · ${a(it.page, 'Wallhaven')}`);
+    if (/^https?:\/\//.test(it.source || '')) parts.push(`· ${a(it.source, 'source')}`);
+  }
+  const count = settings.source === 'wallhaven' ? `${(state.index + 1).toLocaleString()} of ${state.total.toLocaleString()}` : `${state.index + 1}`;
+  $('#metaText').innerHTML = `${parts.join(' ')} · ${count}`;
   const dl = $('#downloadBtn');
   // The original opens in a new tab: save it from there (long-press on phones).
-  dl.href = it.full;
+  dl.href = it.download || it.full;
   dl.target = '_blank';
   dl.rel = 'noopener';
+  dl.dataset.track = it.track || '';
 }
+$('#downloadBtn').addEventListener('click', (e) => {
+  const track = e.currentTarget.dataset.track;
+  if (track) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: track }) }).catch(() => {});
+});
 
 // ------------------------------------------------------------------ grid
 function renderGrid() {
@@ -239,7 +260,7 @@ function renderGrid() {
   });
   box.append(frag);
   $('#moreBtn').hidden = state.page >= state.lastPage;
-  $('#gridTitle').textContent = `${settings.q ? `“${settings.q}”` : 'Popular'} · ${settings.quality.toUpperCase()} · ${device() === 'phone' ? 'Phone' : 'PC'}`;
+  $('#gridTitle').textContent = `${SOURCE_NAMES[settings.source]} · ${settings.q ? `“${settings.q}”` : 'Popular'} · ${settings.quality.toUpperCase()} · ${device() === 'phone' ? 'Phone' : 'PC'}`;
 }
 function markGridCurrent() {
   document.querySelectorAll('.tile.current').forEach((t) => t.classList.remove('current'));
@@ -258,6 +279,15 @@ function renderSettings() {
   });
   body.classList.toggle('fit', !!settings.fit);
   body.classList.toggle('zoom', settings.effect === 'zoom');
+  document.querySelectorAll('.seg[data-key="source"] button').forEach((b) => {
+    const ok = available.includes(b.value);
+    b.disabled = !ok;
+    b.title = ok ? '' : 'Needs a free API key (see README)';
+  });
+  $('#kindsField').hidden = settings.source !== 'wallhaven';
+  $('#sourceHint').innerHTML = settings.source === 'wallhaven'
+    ? 'Wallpapers come from <a href="https://wallhaven.cc" target="_blank" rel="noopener">Wallhaven</a>, safe-for-work only. They belong to their creators: fine as your own wallpaper; ask the creator before other uses.'
+    : `Photos from ${settings.source === 'unsplash' ? '<a href="https://unsplash.com/?utm_source=yolo_wallpapers&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>' : '<a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>'}, free to use. Each one shows its photographer. Order: Popular means most relevant${settings.source === 'unsplash' ? ', New means newest' : ''}.`;
   $('#q').value = settings.q;
   document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.q === settings.q));
 }
@@ -274,7 +304,7 @@ document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click',
   } else settings[key] = b.value;
   save();
   renderSettings();
-  if (['quality', 'device', 'sort', 'cats'].includes(key)) restart();
+  if (['source', 'quality', 'device', 'sort', 'cats'].includes(key)) restart();
   if (key === 'interval') startTimer();
 }));
 
@@ -375,7 +405,15 @@ matchMedia('(orientation: portrait)').addEventListener('change', () => {
 });
 
 // ------------------------------------------------------------------ start
+async function start() {
+  try {
+    available = (await (await fetch('/api/sources')).json()).sources || ['wallhaven'];
+  } catch { /* Wallhaven only */ }
+  if (!available.includes(settings.source)) settings.source = 'wallhaven';
+  renderSettings();
+  restart();
+}
 renderSettings();
 setPlaying(true);
 wake();
-restart();
+start();

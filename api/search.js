@@ -1,6 +1,6 @@
-import { search } from '../lib/wallhaven.js';
+import { search } from '../lib/search.js';
 
-// Vercel function: GET /api/search?q=&quality=&device=&sort=&cats=&page=&seed=
+// Vercel function: GET /api/search?source=&q=&quality=&device=&sort=&cats=&page=&seed=
 export default async function handler(req, res) {
   const params = new URL(req.url, 'http://x').searchParams;
   try {

@@ -1,4 +1,4 @@
-import { wallpaper } from '../../lib/wallhaven.js';
+import { wallpaper } from '../../lib/search.js';
 
 // Vercel function: GET /api/wallpaper/<id>
 export default async function handler(req, res) {

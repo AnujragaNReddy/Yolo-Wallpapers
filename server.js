@@ -1,11 +1,12 @@
 // Yolo-Wallpapers, local server: serves the slideshow app and searches
-// Wallhaven for it. No dependencies; Node 18+. On Vercel, api/ does the same.
+// Wallhaven, Unsplash and Pexels for it. No dependencies; Node 20.6+ (reads
+// keys from .env). On Vercel, api/ does the same.
 
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { search, wallpaper } from './lib/wallhaven.js';
+import { search, sources, trackUnsplash, wallpaper } from './lib/search.js';
 
 const PORT = Number(process.env.PORT) || 5195;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -33,6 +34,12 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname === '/api/search') return send(res, 200, await search(url.searchParams));
+    if (url.pathname === '/api/sources') return send(res, 200, { sources: sources() });
+    if (url.pathname === '/api/track' && req.method === 'POST') {
+      let raw = '';
+      for await (const c of req) { raw += c; if (raw.length > 4096) return send(res, 413, { error: 'Too large' }); }
+      return send(res, 200, await trackUnsplash(String(JSON.parse(raw || '{}').url || '')));
+    }
     if (url.pathname.startsWith('/api/wallpaper/')) {
       const w = await wallpaper(url.pathname.split('/').pop());
       return w ? send(res, 200, w) : send(res, 404, { error: 'Not found' });

@@ -56,13 +56,14 @@
 
   <aside id="settings" class="panel" hidden aria-label="Settings">
     <div class="panel-head"><h2>Settings</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label class="field"><span>Source</span><div class="seg" data-key="source"><button value="wallhaven">Wallhaven</button><button value="unsplash">Unsplash</button><button value="pexels">Pexels</button></div></label>
     <label class="field"><span>Quality</span><div class="seg" data-key="quality"><button value="hd">HD</button><button value="4k">4K</button><button value="5k">5K</button><button value="8k">8K</button></div></label>
     <label class="field"><span>Device</span><div class="seg" data-key="device"><button value="auto">Auto</button><button value="pc">PC</button><button value="phone">Phone</button></div></label>
     <label class="field"><span>Order</span><div class="seg" data-key="sort"><button value="favorites">Popular</button><button value="toplist">Top</button><button value="date_added">New</button><button value="random">Random</button></div></label>
-    <label class="field"><span>Kinds</span><div class="seg multi" data-key="cats"><button value="general">General</button><button value="anime">Anime</button><button value="people">People</button></div></label>
+    <label class="field" id="kindsField"><span>Kinds</span><div class="seg multi" data-key="cats"><button value="general">General</button><button value="anime">Anime</button><button value="people">People</button></div></label>
     <label class="field"><span>Change every</span><div class="seg" data-key="interval"><button value="5">5s</button><button value="10">10s</button><button value="20">20s</button><button value="60">1m</button><button value="300">5m</button></div></label>
     <label class="field"><span>Effect</span><div class="seg" data-key="effect"><button value="fade">Fade</button><button value="zoom">Slow zoom</button></div></label>
-    <p class="hint">Wallpapers come from <a href="https://wallhaven.cc" target="_blank" rel="noopener">Wallhaven</a>, safe-for-work only. They belong to their creators: fine as your own wallpaper; ask the creator before other uses.</p>
+    <p class="hint" id="sourceHint"></p>
     <p class="hint keys">Keys: ← → next · Space play · F full screen · G browse · Z fill/fit · D download · I hide info</p>
   </aside>
 

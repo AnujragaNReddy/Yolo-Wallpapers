@@ -1,6 +1,6 @@
 # Yolo-Wallpapers
 
-A full-screen wallpaper slideshow for PC and phone: 4K, 5K and 8K pictures from [Wallhaven](https://wallhaven.cc). The app shows safe-for-work pictures only, and you don't need an API key.
+A full-screen wallpaper slideshow for PC and phone: 4K, 5K and 8K pictures from [Wallhaven](https://wallhaven.cc) (safe-for-work only, no key needed), plus [Unsplash](https://unsplash.com) and [Pexels](https://www.pexels.com) photos when you add their free keys.
 
 **Live:** https://yolo-wallpapers.vercel.app
 
@@ -18,6 +18,22 @@ npx vercel --prod    # deploy: public/ is the site, api/ the search functions
 - **Browse:** a grid of thumbnails.
 - **Keys:** ← → next · Space play/pause · F full screen · G browse · S settings · Z fill/fit · D download · I hide info · / search
 - **Phone:** swipe to change the picture and tap to show the controls. The screen stays on while the slideshow plays.
+
+## Unsplash and Pexels
+
+Both are free, but each needs your own API key. Without one, that source is dimmed in Settings.
+
+1. **Unsplash:** https://unsplash.com/oauth/applications → *New Application* → accept the terms → copy the **Access Key**. A new app may make 50 searches an hour; ask Unsplash for production access to get 5,000.
+2. **Pexels:** https://www.pexels.com/api/ → sign in → copy **Your API Key**. It allows 200 searches an hour.
+3. **Local:** copy `.env.example` to `.env` and paste the keys.
+4. **Vercel:** add the keys, then redeploy:
+   ```bash
+   npx vercel env add UNSPLASH_ACCESS_KEY production
+   npx vercel env add PEXELS_API_KEY production
+   npx vercel --prod
+   ```
+
+The keys stay on the server and are never sent to the browser. Vercel stores each search for 10 minutes, which saves your hourly allowance. Every photo shows its photographer with a link, as both sites ask. Downloads from Unsplash are reported to Unsplash, as its rules require.
 
 ## On your phone
 
